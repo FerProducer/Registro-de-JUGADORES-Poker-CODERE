@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Codere Poker — Reserva Online</title>
+  <style>
+    :root{
+      --bg:#0b0f16;--panel:#121826;--muted:#9fb3c8;--text:#e6eef7;--brand:#00e0a4;--danger:#ff5678;--warn:#f6b73c;--ok:#4ade80;--card:#0f1624;--border:#23324b
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;letter-spacing:.2px;background:linear-gradient(180deg,#09101a,#0b0f16 40%,#0b0f16)}
+    header{position:sticky;top:0;z-index:10;backdrop-filter:saturate(1.2) blur(8px);background:rgba(9,16,26,.7);border-bottom:1px solid var(--border)}
+    .wrap{max-width:1100px;margin-inline:auto;padding:16px}
+    h1{margin:0;color:var(--text);display:flex;gap:10px;align-items:center}
+    h1 span.badge{background:linear-gradient(90deg,#00e0a4,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+    nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    nav button{background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 12px;border-radius:10px;cursor:pointer}
+    nav button.active,button.primary{background:var(--brand);color:#03221a;border-color:#07a178}
+
+    main{display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px}
+    aside,.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;color:var(--text)}
+    .section-title{margin:12px 0 6px 0;color:#cfe7ff}
+    .muted{color:var(--muted)}
+    .footnote{font-size:.8rem;color:#9ab0ca}
+
+    label{display:block;font-size:.9rem;color:var(--muted);margin:.4rem 0}
+    input,select{width:100%;padding:10px;border-radius:10px;background:#0b1321;border:1px solid #20304a;color:var(--text)}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;color:var(--text);display:flex;flex-direction:column;gap:8px}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .btn{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#0d1a2b;color:var(--text);cursor:pointer}
+    .btn.primary{background:var(--brand);color:#03221a;border-color:#09aa80}
+    .btn.ghost{background:transparent}
+    .btn.warn{background:var(--warn);color:#2a1600;border-color:#cc9a2a}
+    .btn.danger{background:var(--danger);color:white;border-color:#cc2244}
+
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;border:1px solid var(--border);font-size:.75rem;color:var(--muted)}
+    .chips{display:flex;flex-wrap:wrap;gap:6px}
+    .tag{font-size:.75rem;color:#fff;background:#071120;border:1px solid #20324e;padding:2px 8px;border-radius:999px}
+
+    .qrbox{display:flex;align-items:center;justify-content:center;min-height:120px;border:1px dashed #38506f;border-radius:12px;background:#0b1321;color:#75a2d6}
+    .alert{padding:10px;border-radius:10px;border:1px solid #30507a;background:#0b1a2b;color:#cbe2ff}
+    .alert.warn{background:#241a07;border-color:#8f6b1e;color:#ffe9b4}
+    .alert.danger{background:#2b0b16;border-color:#7a2035;color:#ffc0ce}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+
+    dialog::backdrop{background:rgba(4,8,16,.6)}
+    dialog{border:none;border-radius:16px;padding:0;overflow:hidden}
+    .modal{background:var(--panel);color:var(--text);border:1px solid var(--border);min-width:min(900px,92vw)}
+    .modal header{position:sticky;top:0;background:#0b1320;border-bottom:1px solid var(--border)}
+    .modal .body{padding:16px}
+
+    @media (max-width:960px){
+      main{grid-template-columns:1fr}
+      .two{grid-template-columns:1fr}
+      .modal{min-width:92vw}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Codere Poker <span class="badge">Reserva Online</span></h1>
+    <nav aria-label="Secciones">
+      <button class="active" onclick="showSection('reservar')">Reservar</button>
+      <button onclick="showSection('misres')">Mis reservas</button>
+      <button onclick="showSection('ayuda')">Ayuda</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Perfil rápido -->
+  <aside>
+    <h3 class="section-title">Mi perfil</h3>
+    <label>Nombre y Apellidos
+      <input id="pName" placeholder="Ej: Juan Pérez">
+    </label>
+    <div class="two">
+      <label>País
+        <input id="pCountry" placeholder="MX">
+      </label>
+      <label>Contacto (email o WhatsApp)
+        <input id="pContact" placeholder="Ej: 5512345678">
+      </label>
+    </div>
+    <label><input type="checkbox" id="p18"> Declaro ser mayor de 18 años</label>
+    <label><input type="checkbox" id="pRG"> Declaro no estar autoexcluido</label>
+    <button class="btn primary" onclick="saveProfile()">Guardar perfil</button>
+    <p class="footnote">Tu reserva es <b>sin pago</b>. El pago se realiza en sala antes del inicio / al hacer check-in.</p>
+
+    <hr style="border-color:#20324e;margin:14px 0">
+
+    <h3 class="section-title">Filtros</h3>
+    <label>Fecha
+      <input type="date" id="fDate">
+    </label>
+    <label>Modalidad
+      <select id="fType">
+        <option value="">Todas</option>
+        <option>freezeout</option>
+        <option>pko</option>
+        <option>rebuy-addon</option>
+        <option>satellite</option>
+        <option>multi-day</option>
+        <option>turbo</option>
+        <option>shootout</option>
+      </select>
+    </label>
+    <label>Buy-in (MXN)</label>
+    <div class="two">
+      <input type="number" id="fMin" placeholder="Mín" min="0">
+      <input type="number" id="fMax" placeholder="Máx" min="0">
+    </div>
+    <div style="margin-top:8px;display:flex;gap:8px">
+      <button class="btn" onclick="resetFilters()">Limpiar</button>
+      <button class="btn primary" onclick="applyFilters()">Aplicar</button>
+    </div>
+  </aside>
+
+  <!-- RESERVAR -->
+  <section class="panel" id="reservar">
+    <h2 class="section-title">Torneos disponibles</h2>
+    <div id="cards" class="grid"></div>
+  </section>
+
+  <!-- MIS RESERVAS -->
+  <section class="panel" id="misres" hidden>
+    <h2 class="section-title">Mis reservas (REG)</h2>
+    <div id="myRegs"></div>
+    <p class="footnote">Muestra este código (o QR) al personal para tu check-in y pago en sala.</p>
+  </section>
+
+  <!-- AYUDA -->
+  <section class="panel" id="ayuda" hidden>
+    <h2 class="section-title">Ayuda</h2>
+    <div class="alert">
+      <b>¿Cómo funciona?</b><br>
+      <section> 1) Guarda tu perfil.</section> <section>2) Elige torneo y crea tu <b>reserva sin pago</b>.</section> 3) En el casino, muestra tu REG/QR para <b>check-in y pago</b>.<br><br>
+      <b>Notas:</b> La reserva está sujeta a disponibilidad y al período de <i>late-reg</i>. Si el aforo está completo, quedarás como <b>Alternate</b> (lista de espera FIFO).
+    </div>
+  </section>
+</main>
+
+<!-- MODAL DETALLE / RESERVA -->
+<dialog id="dlg">
+  <div class="modal">
+    <header class="wrap">
+      <div class="row">
+        <h3 id="dlgTitle" style="margin:8px 0"></h3>
+        <button class="btn ghost" onclick="dlg.close()">Cerrar</button>
+      </div>
+    </header>
+    <div class="body">
+      <div class="two">
+        <div>
+          <div id="dlgSummary" class="muted"></div>
+          <div class="chips" id="dlgTags" style="margin-top:6px"></div>
+          <h4 class="section-title">Estructura</h4>
+          <div id="dlgStructure" class="muted" style="max-height:180px;overflow:auto"></div>
+          <h4 class="section-title">Políticas</h4>
+          <ul id="dlgPolicies" class="muted"></ul>
+        </div>
+        <div>
+          <h4 class="section-title">Reserva sin pago</h4>
+          <label>Cantidad de entradas
+            <input id="qty" type="number" min="1" value="1">
+          </label>
+          <label><input type="checkbox" id="acceptRules"> Acepto Términos/TDA y House Rules</label>
+          <button class="btn primary" onclick="reserve()">Generar REG</button>
+          <div id="buyMsg" class="alert" hidden style="margin-top:10px"></div>
+
+          <h4 class="section-title">Tu REG / QR</h4>
+          <div id="qr" class="qrbox mono">—</div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" onclick="copyReg()">Copiar REG</button>
+            <button class="btn" onclick="shareReg()">Compartir</button>
+          </div>
+          <p class="footnote">Paga en sala mostrando tu REG. El asiento se asigna en el check-in.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+// ======= Helpers / Estado local =======
+function el(id){return document.getElementById(id)}
+function money(v,c="MXN"){return new Intl.NumberFormat('es-MX',{style:'currency',currency:c,maximumFractionDigits:0}).format(v)}
+function uid(prefix){return `${prefix}-${Math.random().toString(36).slice(2,6)}-${Math.random().toString(36).slice(2,6)}`}
+// Próxima ocurrencia del día (0=Dom..6=Sáb) a hora:min local
+function whenNext(dow, h=20, m=0){
+  const now=new Date(); const d=new Date();
+  const add=(dow-d.getDay()+7)%7; d.setDate(d.getDate()+add); d.setHours(h,m,0,0);
+  if(d<=now) d.setDate(d.getDate()+7);
+  return d.toISOString();
+}
+const db = {
+  tournaments:new Map(),
+  registrations:new Map(), // regId -> { ... }
+  alternates:new Map(),    // tid -> [playerIds]
+};
+const state = { filters:{}, currentTournament:null, currentPlayer:null, lastRegs:[] };
+
+// ======= Torneos demo (7 días) =======
+const demoTournaments = [
+  { id:"MON-FO-20:00", title:"Lunes Deep Freezeout 20:00", venue:"Codere Casino",
+    type:["freezeout"], date_start:whenNext(1,20,0), status:"scheduled",
+    late_reg_end_level:6, capacity:99,
+    buyin:{amount:900, fee:90, currency:"MXN"},
+    stack:{initial:20000},
+    reentry:{enabled:true, maxPerPlayer:1}, rebuy:{enabled:false}, addon:{enabled:false}, alternates:true,
+    blind_structure:[{level:1,sb:100,bb:200,ante:200,min:15},{level:2,sb:200,bb:300,ante:300,min:15},{level:3,sb:200,bb:400,ante:400,min:15},{level:4,sb:300,bb:600,ante:600,min:15},{level:5,sb:400,bb:800,ante:800,min:15},{level:6,sb:600,bb:1200,ante:1200,min:15}],
+    payout_schema:{mode:"percent", table:[40,25,15,10,6,4]}, restrictions:{maxEntriesPerPlayer:2, minAge:18}
+  },
+  { id:"TUE-TR-19:00", title:"Martes Turbo Rebuy + Add-on 19:00", venue:"Codere Casino",
+    type:["rebuy-addon","turbo"], date_start:whenNext(2,19,0), status:"scheduled",
+    late_reg_end_level:8, capacity:126,
+    buyin:{amount:400, fee:40, currency:"MXN"},
+    stack:{initial:12000, rebuy:12000, addon:30000},
+    reentry:{enabled:true, maxPerPlayer:2},
+    rebuy:{enabled:true, levels:[1,2,3,4,5,6,7,8], maxPerPlayer:Infinity, rake:false, stack:12000, cost:400},
+    addon:{enabled:true, atLevel:8, cost:800, stack:30000, eligible:"all"}, alternates:true,
+    blind_structure:[{level:1,sb:200,bb:400,ante:400,min:10},{level:2,sb:300,bb:600,ante:600,min:10},{level:3,sb:400,bb:800,ante:800,min:10},{level:4,sb:600,bb:1200,ante:1200,min:10},{level:5,sb:800,bb:1600,ante:1600,min:10},{level:6,sb:1200,bb:2400,ante:2400,min:10},{level:7,sb:1500,bb:3000,ante:3000,min:10},{level:8,sb:2000,bb:4000,ante:4000,min:10}],
+    payout_schema:{mode:"percent", table:[35,22,14,10,7,5,3,2,1,1]}, restrictions:{maxEntriesPerPlayer:3, minAge:18}
+  },
+  { id:"WED-BCB-20:00", title:"Miércoles Black Chip Bounty 20:00", venue:"Codere Casino",
+    type:["freezeout","bounty"], date_start:whenNext(3,20,0), status:"scheduled",
+    late_reg_end_level:8, capacity:108,
+    buyin:{amount:700, fee:70, bounty:300, currency:"MXN"}, stack:{initial:20000},
+    reentry:{enabled:true, maxPerPlayer:2}, addon:{enabled:true, atLevel:8, cost:800, stack:20000, eligible:"survivors"},
+    rebuy:{enabled:false}, alternates:true,
+    blind_structure:[{level:1,sb:100,bb:200,ante:200,min:15},{level:2,sb:200,bb:300,ante:300,min:15},{level:3,sb:200,bb:400,ante:400,min:15},{level:4,sb:300,bb:600,ante:600,min:15},{level:5,sb:400,bb:800,ante:800,min:15},{level:6,sb:600,bb:1200,ante:1200,min:15},{level:7,sb:800,bb:1600,ante:1600,min:15},{level:8,sb:1000,bb:2000,ante:2000,min:15}],
+    payout_schema:{mode:"percent", table:[38,24,15,10,6,4,2,1]}, restrictions:{maxEntriesPerPlayer:3, minAge:18}
+  },
+  { id:"THU-SAT-19:30", title:"Jueves Satélite al Sunday Major 19:30", venue:"Codere Casino",
+    type:["satellite","turbo"], date_start:whenNext(4,19,30), status:"scheduled",
+    late_reg_end_level:8, capacity:200,
+    buyin:{amount:180, fee:18, currency:"MXN"}, stack:{initial:10000, addon:15000},
+    reentry:{enabled:true, maxPerPlayer:Infinity}, rebuy:{enabled:false},
+    addon:{enabled:true, atLevel:8, cost:300, stack:15000, eligible:"all"}, alternates:true,
+    blind_structure:[{level:1,sb:200,bb:400,ante:400,min:12},{level:2,sb:300,bb:600,ante:600,min:12},{level:3,sb:400,bb:800,ante:800,min:12},{level:4,sb:600,bb:1200,ante:1200,min:12},{level:5,sb:800,bb:1600,ante:1600,min:12},{level:6,sb:1200,bb:2400,ante:2400,min:12},{level:7,sb:1500,bb:3000,ante:3000,min:12},{level:8,sb:2000,bb:4000,ante:4000,min:12}],
+    payout_schema:{mode:"percent", table:[100]}, restrictions:{maxEntriesPerPlayer:Infinity, minAge:18}
+  },
+  { id:"FRI-PKO-20:00", title:"Viernes PKO Prime 20:00", venue:"Codere Casino",
+    type:["pko"], date_start:whenNext(5,20,0), status:"scheduled",
+    late_reg_end_level:8, capacity:150,
+    buyin:{amount:600, fee:60, bounty:300, currency:"MXN"}, stack:{initial:20000, addon:20000},
+    reentry:{enabled:true, maxPerPlayer:2}, rebuy:{enabled:false},
+    addon:{enabled:true, atLevel:8, cost:500, stack:20000, eligible:"all"}, alternates:true,
+    blind_structure:[{level:1,sb:200,bb:400,ante:400,min:12},{level:2,sb:300,bb:600,ante:600,min:12},{level:3,sb:400,bb:800,ante:800,min:12},{level:4,sb:600,bb:1200,ante:1200,min:12},{level:5,sb:800,bb:1600,ante:1600,min:12},{level:6,sb:1200,bb:2400,ante:2400,min:12},{level:7,sb:1500,bb:3000,ante:3000,min:12},{level:8,sb:2000,bb:4000,ante:4000,min:12}],
+    payout_schema:{mode:"percent", table:[35,22,14,10,7,5,3,2,1,1]}, restrictions:{maxEntriesPerPlayer:3, minAge:18}
+  },
+  { id:"SAT-MF1-19:30", title:"Sábado Multi-Flight Day 1 (bolsear a Domingo)", venue:"Codere Casino",
+    type:["multi-day","re-entry"], date_start:whenNext(6,19,30), status:"scheduled",
+    late_reg_end_level:10, capacity:180,
+    buyin:{amount:900, fee:90, currency:"MXN"}, stack:{initial:30000},
+    reentry:{enabled:true, maxPerPlayer:Infinity}, rebuy:{enabled:false}, addon:{enabled:false}, alternates:true,
+    blind_structure:[{level:1,sb:100,bb:200,ante:200,min:20},{level:2,sb:200,bb:300,ante:300,min:20},{level:3,sb:200,bb:400,ante:400,min:20},{level:4,sb:300,bb:600,ante:600,min:20},{level:5,sb:400,bb:800,ante:800,min:20},{level:6,sb:600,bb:1200,ante:1200,min:20},{level:7,sb:800,bb:1600,ante:1600,min:20},{level:8,sb:1000,bb:2000,ante:2000,min:20},{level:9,sb:1500,bb:3000,ante:3000,min:20},{level:10,sb:2000,bb:4000,ante:4000,min:20}],
+    payout_schema:{mode:"percent", table:[40,25,15,10,6,4]}, restrictions:{maxEntriesPerPlayer:Infinity, minAge:18}, multi_day:true
+  },
+  { id:"SUN-MAJOR-17:00", title:"Sunday Major 17:00", venue:"Codere Casino",
+    type:["freezeout"], date_start:whenNext(0,17,0), status:"scheduled",
+    late_reg_end_level:8, capacity:180,
+    buyin:{amount:1800, fee:180, currency:"MXN"}, stack:{initial:40000, addon:25000},
+    reentry:{enabled:true, maxPerPlayer:1}, rebuy:{enabled:false},
+    addon:{enabled:true, atLevel:8, cost:1000, stack:25000, eligible:"survivors"}, alternates:true,
+    blind_structure:[{level:1,sb:200,bb:400,ante:400,min:20},{level:2,sb:300,bb:600,ante:600,min:20},{level:3,sb:400,bb:800,ante:800,min:20},{level:4,sb:600,bb:1200,ante:1200,min:20},{level:5,sb:800,bb:1600,ante:1600,min:20},{level:6,sb:1200,bb:2400,ante:2400,min:20},{level:7,sb:1500,bb:3000,ante:3000,min:20},{level:8,sb:2000,bb:4000,ante:4000,min:20}],
+    payout_schema:{mode:"percent", table:[38,24,15,10,6,4,2,1]}, restrictions:{maxEntriesPerPlayer:2, minAge:18}
+  },
+];
+
+// ======= Init =========
+function init(){
+  demoTournaments.forEach(t=>db.tournaments.set(t.id,t));
+  loadProfile();
+  renderList();
+  renderMyRegs();
+}
+function showSection(id){
+  ['reservar','misres','ayuda'].forEach(s=>el(s).hidden = s!==id);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  const btn = [...document.querySelectorAll('nav button')].find(b=>b.textContent.toLowerCase().includes(id==='misres'?'reservas':id));
+  if(btn) btn.classList.add('active');
+}
+
+// ======= Filtros/Listado =======
+function resetFilters(){el('fDate').value="";el('fType').value="";el('fMin').value="";el('fMax').value="";applyFilters()}
+function applyFilters(){state.filters={date:el('fDate').value,type:el('fType').value,min:el('fMin').value,max:el('fMax').value};renderList()}
+function renderList(){
+  const box = el('cards'); box.innerHTML='';
+  const items = [...db.tournaments.values()].filter(t=>{
+    const f=state.filters; const d=new Date(t.date_start);
+    if(f.date){const fd=new Date(f.date); if(d.toDateString()!=fd.toDateString()) return false}
+    if(f.type && !t.type.includes(f.type)) return false;
+    const total = t.buyin.amount + (t.buyin.fee||0) + (t.buyin.bounty||0);
+    if(f.min && total < +f.min) return false;
+    if(f.max && total > +f.max) return false;
+    return true;
+  }).sort((a,b)=>new Date(a.date_start)-new Date(b.date_start));
+  items.forEach(t=>{
+    const total = t.buyin.amount + (t.buyin.fee||0) + (t.buyin.bounty||0);
+    const div = document.createElement('div'); div.className='card';
+    div.innerHTML = `
+      <div class="row">
+        <h3 style="margin:0">${t.title}</h3>
+        <span class="tag">${new Date(t.date_start).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}</span>
+      </div>
+      <div class="chips" aria-label="Etiquetas">
+        ${t.type.map(x=>`<span class="chip">${x}</span>`).join('')}
+        ${t.alternates?`<span class="chip">alternates</span>`:''}
+        <span class="chip">cap ${t.capacity}</span>
+        <span class="chip">late reg L${t.late_reg_end_level}</span>
+      </div>
+      <div class="two">
+        <div class="muted">Buy-in ${money(t.buyin.amount)} ${t.buyin.fee?'+ fee '+money(t.buyin.fee):''} ${t.buyin.bounty?'+ bounty '+money(t.buyin.bounty):''}</div>
+        <div class="muted">Stack inicial ${t.stack.initial.toLocaleString()} fichas</div>
+      </div>
+      <div class="row">
+        <button class="btn" onclick="openDetail('${t.id}')">Detalles</button>
+        <button class="btn primary" onclick="openDetail('${t.id}')">Reservar</button>
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+// ======= Perfil =========
+function saveProfile(){
+  const name=el('pName').value.trim();
+  const country=el('pCountry').value.trim()||'MX';
+  const contact=el('pContact').value.trim();
+  const adult=el('p18').checked; const rgok=el('pRG').checked;
+  const pid = name? name.toLowerCase().replace(/\s+/g,'-') : uid('player');
+  const p={id:pid,name,country,contact,adult,rgok};
+  localStorage.setItem('clientProfile', JSON.stringify(p));
+  state.currentPlayer=p;
+  alert('Perfil guardado como '+pid);
+}
+function loadProfile(){
+  try{ const s=localStorage.getItem('clientProfile'); if(!s) return; const p=JSON.parse(s); state.currentPlayer=p;
+    el('pName').value=p.name||''; el('pCountry').value=p.country||''; el('pContact').value=p.contact||''; el('p18').checked=!!p.adult; el('pRG').checked=!!p.rgok;
+  }catch{}
+}
+
+// ======= Detalle / Reserva sin pago =======
+const dlg = el('dlg');
+function openDetail(tid){
+  const t = db.tournaments.get(tid); state.currentTournament=t;
+  el('dlgTitle').textContent = `${t.title} — ${t.venue}`;
+  el('dlgSummary').innerHTML = `Inicio: <b>${new Date(t.date_start).toLocaleString('es-MX')}</b><br>
+   Estado: <b>${t.status}</b><br>
+   Buy-in total (pagarás en sala): <b>${money(t.buyin.amount+(t.buyin.fee||0)+(t.buyin.bounty||0))}</b>`;
+  el('dlgTags').innerHTML = [
+    ...t.type,
+    t.reentry.enabled?`re-entry max ${t.reentry.maxPerPlayer}`:null,
+    t.rebuy?.enabled?`rebuy L${t.rebuy.levels?.join(',')}`:null,
+    t.addon?.enabled?`add-on L${t.addon.atLevel}`:null,
+    t.alternates?"alternates":null
+  ].filter(Boolean).map(x=>`<span class="chip">${x}</span>`).join('');
+  el('dlgStructure').innerHTML = `<table class="muted" style="width:100%">
+    <thead><tr><th style="text-align:left">Lv</th><th>SB</th><th>BB</th><th>Ante</th><th>min</th></tr></thead>
+    <tbody>${t.blind_structure.map(l=>`<tr><td>${l.level}</td><td>${l.sb}</td><td>${l.bb}</td><td>${l.ante||'-'}</td><td>${l.min}</td></tr>`).join('')}</tbody></table>`;
+  el('dlgPolicies').innerHTML = `
+    <li>Reserva sin pago: pagarás en caja al hacer check-in.</li>
+    <li>Alternates: si la sala está llena, tu reserva entra como <i>Alternate</i> (FIFO).</li>
+    <li>Late-reg hasta L${t.late_reg_end_level}: después de ese punto no se aceptan nuevas entradas/re-entries.</li>
+    <li>Debes cumplir edad mínima y no estar autoexcluido.</li>`;
+  el('buyMsg').hidden=true; el('qr').textContent='—';
+  dlg.showModal();
+}
+
+function ensureEligibility(p,t){
+  if(!p) return {ok:false,msg:'Guarda tu perfil primero.'}
+  if(!p.adult) return {ok:false,msg:'Debes confirmar que eres mayor de 18 años.'}
+  if(!p.rgok) return {ok:false,msg:'No puedes reservar si estás autoexcluido.'}
+  if(!p.name) return {ok:false,msg:'Ingresa tu nombre.'}
+  return {ok:true}
+}
+
+function reserve(){
+  const t = state.currentTournament; const p = state.currentPlayer; const qty = Math.max(1, +el('qty').value||1);
+  if(!el('acceptRules').checked){msg('buyMsg','Debes aceptar Términos/TDA','danger');return}
+  const eg = ensureEligibility(p,t); if(!eg.ok){msg('buyMsg',eg.msg,'danger');return}
+
+  // No asignamos asiento. Generamos REG(s) con status 'reserved' (sin pago).
+  const regs=[];
+  for(let i=0;i<qty;i++){
+    const regId=uid('REG');
+    const r={ id:regId, player_id:p.id, player_name:p.name, tournament_id:t.id, type:'entry', status:'reserved', created_at:new Date().toISOString(), payment_id:null, seat_id:null };
+    db.registrations.set(regId,r); regs.push(r);
+  }
+  const codes = regs.map(r=>r.id);
+  // Persistir en "Mis reservas"
+  const my = JSON.parse(localStorage.getItem('myRegs')||'[]');
+  regs.forEach(r=>my.push({id:r.id, tournament:t.title, date:t.date_start}));
+  localStorage.setItem('myRegs', JSON.stringify(my));
+  state.lastRegs = codes;
+
+  el('qr').textContent = codes.join(', ');
+  msg('buyMsg',`¡Reserva creada! Código(s): ${codes.join(', ')}. Paga en sala antes del inicio.`, 'ok');
+  renderMyRegs();
+}
+
+function msg(id, text, tone='ok'){
+  const box = el(id); box.hidden=false; box.textContent=text;
+  box.className = `alert ${tone==='warn'?'warn':tone==='danger'?'danger':''}`;
+}
+
+async function copyReg(){
+  const text = state.lastRegs?.join(', ') || el('qr').textContent.trim();
+  try{ await navigator.clipboard.writeText(text); alert('REG copiado'); }catch{ alert('Copia manual: '+text); }
+}
+async function shareReg(){
+  const text = `Reserva Codere Poker — REG: ${state.lastRegs?.join(', ') || el('qr').textContent.trim()}`;
+  if(navigator.share){ try{ await navigator.share({title:'Reserva Codere Poker', text}); }catch{} }
+  else{ copyReg(); }
+}
+
+// ======= Mis reservas =======
+function renderMyRegs(){
+  const box = el('myRegs'); const list = JSON.parse(localStorage.getItem('myRegs')||'[]');
+  if(!list.length){ box.innerHTML = '<div class="muted">No tienes reservas aún.</div>'; return; }
+  const rows = list.slice().reverse().map(r=>`
+    <div class="card">
+      <div class="row"><h4 style="margin:0">${r.tournament}</h4><span class="tag">${new Date(r.date).toLocaleDateString('es-MX',{weekday:'short',hour:'2-digit',minute:'2-digit'})}</span></div>
+      <div class="mono">REG: <b>${r.id}</b></div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn" onclick="copySpecific('${r.id}')">Copiar REG</button>
+        <button class="btn ghost" onclick="removeReg('${r.id}')">Eliminar</button>
+      </div>
+    </div>
+  `).join('');
+  box.innerHTML = `<div class="grid">${rows}</div>`;
+}
+async function copySpecific(id){
+  try{ await navigator.clipboard.writeText(id); alert('REG copiado'); }catch{ alert('Copia manual: '+id); }
+}
+function removeReg(id){
+  const list = JSON.parse(localStorage.getItem('myRegs')||'[]').filter(x=>x.id!==id);
+  localStorage.setItem('myRegs', JSON.stringify(list));
+  renderMyRegs();
+}
+
+// ======= Start =======
+function start(){ init(); }
+window.addEventListener('DOMContentLoaded', start);
+window.openDetail=openDetail; window.copyReg=copyReg; window.shareReg=shareReg;
+window.applyFilters=applyFilters; window.resetFilters=resetFilters;
+window.copySpecific=copySpecific; window.removeReg=removeReg;
+</script>
+</body>
+</html>
